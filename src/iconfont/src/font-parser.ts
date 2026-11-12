@@ -20,7 +20,7 @@ function formatFromMime(mime: string): string {
   return 'truetype';
 }
 
-function bufferToBase64(buffer: ArrayBuffer): string {
+export function bufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let binary = '';
   const chunk = 8192;
@@ -48,7 +48,7 @@ function defaultIconName(codepoint: number, glyphName: string | null | undefined
   return `u${codepoint.toString(16).padStart(4, '0')}`;
 }
 
-function mergeCssClasses(icons: IconEntry[], css: CssParseResult | null): IconEntry[] {
+export function mergeCssClasses(icons: IconEntry[], css: CssParseResult | null): IconEntry[] {
   if (!css || css.classMap.size === 0) return icons;
 
   const byCode = new Map<number, IconEntry>();

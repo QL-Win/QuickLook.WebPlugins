@@ -8,10 +8,12 @@ import { initPageSizeCombobox } from './page-size-combobox.js';
 import { parseIconfontCss } from './css-parser.js';
 import {
   buildFontFaceCss,
+  bufferToBase64,
   iconCharEntity,
   iconUnicodeSnippet,
   loadFontBuffer,
   loadFontFile,
+  mergeCssClasses,
 } from './font-parser.js';
 import type { CssParseResult, IconEntry, IconFontState, PluginLoadPayload } from './types.js';
 
@@ -280,8 +282,23 @@ async function loadFromPlugin(payload: PluginLoadPayload): Promise<void> {
     const mimeType = payload.mimeType ?? 'font/woff2';
     const css = payload.cssText ? parseIconfontCss(payload.cssText) : cssCache;
 
-    const result = await loadFontBuffer(bytes.buffer, fileName, mimeType, css);
-    if (payload.familyName) result.familyName = payload.familyName;
+    let result;
+    if (Array.isArray(payload.icons) && payload.icons.length > 0) {
+      // Host-supplied glyphs (e.g. WOFF2): skip opentype.js, keep browser @font-face
+      const fontBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      const dataUrl = `data:${mimeType};base64,${bufferToBase64(fontBuffer)}`;
+      result = {
+        familyName: payload.familyName || fileName.replace(/\.[^.]+$/, ''),
+        icons: mergeCssClasses(payload.icons, css ?? null),
+        dataUrl,
+        mimeType,
+        fileName,
+      };
+    } else {
+      const fontBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      result = await loadFontBuffer(fontBuffer, fileName, mimeType, css);
+      if (payload.familyName) result.familyName = payload.familyName;
+    }
 
     await applyFont({ ...result, cssFileName: payload.cssText ? 'inline.css' : cssFileName });
   } catch (err) {

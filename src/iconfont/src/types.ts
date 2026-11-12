@@ -44,4 +44,10 @@ export interface PluginLoadPayload {
   /** Optional CSS text for class-name mapping */
   cssText?: string;
   familyName?: string;
+  /**
+   * Optional pre-parsed glyph list from the host.
+   * Used for WOFF2 where opentype.js cannot parse the container;
+   * the browser still renders via @font-face / FontFace.
+   */
+  icons?: IconEntry[];
 }

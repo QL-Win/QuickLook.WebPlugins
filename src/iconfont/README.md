@@ -1,4 +1,4 @@
-﻿# iconfont
+# iconfont
 
 浏览器端 Icon Font 查看器 — 加载本地 TTF / OTF / WOFF / WOFF2 字体，以 [Iconify](https://icon-sets.iconify.design/) 风格的 icon-set 网格浏览图标，并复制 HTML / CSS / Unicode。
 
@@ -44,6 +44,8 @@ document.getElementById('viewer').contentWindow.postMessage({
     mimeType: 'font/woff2',
     cssText: await fetch('iconfont.css').then(r => r.text()), // 可选
     familyName: 'iconfont', // 可选
+    // 可选：主机预解析的字形列表（WOFF2 等 opentype.js 无法解析时使用）
+    // icons: [{ name, codepoint, char, index }]
   }
 }, '*');
 ```
@@ -51,7 +53,7 @@ document.getElementById('viewer').contentWindow.postMessage({
 同源时也可直接调用：
 
 ```js
-iframeEl.contentWindow.__iconfont_LOAD({
+iframeEl.contentWindow.__ICONFONT_LOAD({
   fontBase64: base64,
   fileName: 'iconfont.woff2',
   mimeType: 'font/woff2',
