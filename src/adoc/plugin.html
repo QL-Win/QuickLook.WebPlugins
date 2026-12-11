@@ -8,10 +8,8 @@
     window.__ADOC_PLUGIN = true;
     (function () {
       try {
-        var k = 'adoc-theme';
         var q = new URLSearchParams(location.search).get('theme');
-        var pref = (q === 'auto' || q === 'light' || q === 'dark') ? q : (localStorage.getItem(k) || 'auto');
-        if (pref !== 'auto' && pref !== 'light' && pref !== 'dark') pref = 'auto';
+        var pref = (q === 'auto' || q === 'light' || q === 'dark') ? q : 'auto';
         var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.themePref = pref;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';

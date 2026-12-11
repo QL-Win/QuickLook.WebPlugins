@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "ipynb",
   "version": "1.0.0",
   "description": "Browser-based Jupyter Notebook viewer — renders .ipynb files directly in the browser",

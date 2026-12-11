@@ -1,6 +1,6 @@
 /**
  * Theme preference: auto (follow system) | light | dark.
- * Persists to localStorage and applies data-theme on <html>.
+ * Persists to localStorage (unless a host owns the theme) and applies data-theme on <html>.
  */
 
 export type ThemePreference = 'auto' | 'light' | 'dark';
@@ -11,6 +11,9 @@ export const THEME_STORAGE_KEY = 'adoc-theme';
 const listeners = new Set<(resolved: ResolvedTheme, preference: ThemePreference) => void>();
 
 let mediaQuery: MediaQueryList | null = null;
+
+/** False when a host owns the theme (plugin mode): localStorage is neither read nor written. */
+let persistPreference = true;
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'auto' || value === 'light' || value === 'dark';
@@ -41,7 +44,7 @@ export function getStoredPreference(): ThemePreference {
 export function getPreference(): ThemePreference {
   const fromDom = document.documentElement.dataset.themePref;
   if (isThemePreference(fromDom)) return fromDom;
-  return getStoredPreference();
+  return persistPreference ? getStoredPreference() : 'auto';
 }
 
 export function getResolvedTheme(): ResolvedTheme {
@@ -70,7 +73,7 @@ export function applyTheme(
   preference: ThemePreference,
   options?: { persist?: boolean },
 ): ResolvedTheme {
-  const persist = options?.persist !== false;
+  const persist = persistPreference && options?.persist !== false;
   const resolved = resolveTheme(preference);
 
   document.documentElement.dataset.themePref = preference;
@@ -107,9 +110,13 @@ export function toggleTheme(): ResolvedTheme {
   return applyTheme(next);
 }
 
-/** Initialize from storage / query string; call once at startup. */
-export function initTheme(urlParams?: URLSearchParams): ThemePreference {
-  let preference = getStoredPreference();
+/**
+ * Initialize from storage / query string; call once at startup.
+ * Pass `persist: false` when a host owns the theme, so the toggle only lasts for the current page.
+ */
+export function initTheme(urlParams?: URLSearchParams, options?: { persist?: boolean }): ThemePreference {
+  persistPreference = options?.persist !== false;
+  let preference: ThemePreference = persistPreference ? getStoredPreference() : 'auto';
   const fromQuery = urlParams?.get('theme');
   if (isThemePreference(fromQuery)) {
     preference = fromQuery;

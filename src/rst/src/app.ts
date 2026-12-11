@@ -49,8 +49,9 @@ const pluginMode =
   urlParams.get('plugin') === '1' ||
   document.body.dataset.plugin === '1';
 
-// Theme: default auto (follow system); one button toggles light ↔ dark
-initTheme(urlParams);
+// Theme: default auto (follow system); one button toggles light ↔ dark.
+// In plugin mode the host owns the theme, so the toggle is not remembered.
+initTheme(urlParams, { persist: !pluginMode });
 if (themeBtn) {
   themeBtn.addEventListener('click', () => {
     toggleTheme();

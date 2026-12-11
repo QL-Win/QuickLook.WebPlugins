@@ -142,6 +142,8 @@ Internal navigation from rendered content:
 
 Default is **Auto** (follow OS light/dark). Use the toolbar sun/moon button to toggle Light ↔ Dark; the choice is saved in `localStorage` (`rst-theme`).
 
+In plugin mode (`plugin.html`) the host owns the theme: `localStorage` is neither read nor written, so the toggle only lasts for the current page. Auto follows `prefers-color-scheme`, which a WebView2 host can drive with `CoreWebView2Profile.PreferredColorScheme`.
+
 Also supported:
 
 - Query: `?theme=auto|light|dark`
